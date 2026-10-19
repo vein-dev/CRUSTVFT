@@ -1,0 +1,13 @@
+# npm dependencies
+/node_modules/
+
+# Generated roblox-ts output and Rojo build outputs
+/out/
+/include/Promise.lua
+/include/RuntimeLib.lua
+/build/
+/*.rbxl
+/*.rbxlx
+/*.rbxm
+/*.rbxmx
+sourcemap.json

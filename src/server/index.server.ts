@@ -1,0 +1,1 @@
+print("CRUSTVFT server ready");

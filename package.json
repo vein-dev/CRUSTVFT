@@ -1,0 +1,32 @@
+{
+  "name": "crustvft",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CRUST VFT Roblox experience built with roblox-ts.",
+  "scripts": {
+    "build": "rbxtsc",
+    "watch": "rbxtsc -w",
+    "build:all": "npm run build && npm run rojo:build",
+    "typecheck": "tsc --noEmit",
+    "rojo:build": "rojo build -o build/CRUSTVFT.rbxlx",
+    "rojo:serve": "rojo serve"
+  },
+  "dependencies": {
+    "@rbxts/charm": "0.11.1",
+    "@rbxts/react": "17.2.3",
+    "@rbxts/react-charm": "0.4.1",
+    "@rbxts/react-roblox": "17.2.3",
+    "@rbxts/react-ripple": "3.0.1",
+    "@rbxts/ripple": "0.10.2",
+    "@rbxts/ui-labs": "2.4.2"
+  },
+  "devDependencies": {
+    "@rbxts/compiler-types": "3.0.0-types.0",
+    "@rbxts/types": "1.0.958",
+    "roblox-ts": "3.0.0",
+    "typescript": "5.5.3"
+  },
+  "overrides": {
+    "chokidar": "^4.0.3"
+  }
+}
