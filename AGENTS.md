@@ -13,6 +13,15 @@
 - Jangan berpindah branch atau mengedit worktree lain. Jangan merge, rebase, push, reset, clean, atau menghapus branch/worktree kecuali pengguna memintanya secara eksplisit.
 - Jangan membuat commit kecuali diminta. Koordinasikan perubahan pada file bersama—terutama dependency/lockfile, konfigurasi Rojo/TypeScript, dan modul `shared`—agar beberapa worktree tidak membuat keputusan yang bertentangan.
 
+## Alur task Orca (wajib)
+
+- Semua task proyek diterima dan dikoordinasikan oleh **Lead**. Lead membaca instruksi serta skill yang relevan, lalu menetapkan tujuan, scope, asumsi, pemilik implementasi, dependensi/kontrak, kriteria penerimaan, dan pemeriksaan yang dibutuhkan.
+- Lead meneruskan pekerjaan implementasi melalui **Orca** kepada agent spesialis dan worktree yang sesuai: `feat-gameplay`, `feat-backend`, atau `feat-ui`. Untuk task lintas bidang, pecah menjadi bagian dengan pemilik dan kontrak yang jelas; koordinasikan file bersama sebelum ada perubahan. Gunakan Orca sebagai sumber kebenaran orkestrasi dan jangan mengganti delegasi Orca dengan subagent Pi.
+- Setelah implementasi selesai, Lead meneruskan hasil serta kriteria penerimaannya ke **`feat-qa`** untuk pemeriksaan independen terhadap spesifikasi dan perubahan yang benar-benar dibuat. QA menjalankan pemeriksaan atau playtest yang relevan, mencatat bukti, dan melaporkan temuan serta gate yang lolos, gagal, atau belum diverifikasi kepada Lead.
+- Jika QA menemukan masalah, Lead mengirim temuan yang dapat direproduksi kembali ke spesialis pemilik implementasi. Setelah perbaikan, kirim ulang ke QA untuk verifikasi sampai hasilnya jelas.
+- Lead meninjau laporan implementasi dan QA, memastikan setiap task memiliki outcome dan bukti yang dilaporkan, lalu menyampaikan ringkasan, file/area yang berubah, hasil pemeriksaan, serta risiko atau blocker kepada pengguna. Checklist saja bukan bukti keberhasilan.
+- Jika agent, worktree, atau runtime Orca yang diperlukan tidak tersedia, Lead menyatakan blocker dan meminta arahan; jangan menganggap delegasi, pengujian, atau review telah terjadi, dan jangan diam-diam mengambil alih implementasi spesialis.
+
 ## Routing skill untuk agent
 
 Agent memilih skill berdasarkan peran dan pemicu tugas; daftar ini adalah routing, bukan instruksi untuk memuat semua skill setiap saat. Baca `SKILL.md` dari skill yang tersedia di lingkungan agent sebelum mengikuti panduannya. Jika skill yang dirujuk tidak tersedia, sebutkan keterbatasannya dan lanjutkan dengan instruksi project yang relevan.
