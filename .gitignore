@@ -1,13 +1,67 @@
-# npm dependencies
-/node_modules/
+# Dependencies
+node_modules/
 
-# Generated roblox-ts output and Rojo build outputs
-/out/
-/include/Promise.lua
-/include/RuntimeLib.lua
-/build/
-/*.rbxl
-/*.rbxlx
-/*.rbxm
-/*.rbxmx
+# roblox-ts compilation outputs
+out/
+include/*
+!include/README.md
+!include/.gitkeep
+
+# Rojo and Roblox build outputs
+build/
+dist/
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+
+# Roblox Studio lock and temporary files
+*.rbxl.lock
+*.rbxlx.lock
+*.rbxl.bak
+*.rbxlx.bak
+auto-recovery/
+AutoSave_*
+
+# Tooling and sourcemap
 sourcemap.json
+.rojo/
+.rokit/toolchain/
+.pesde/
+.aftman/
+Packages/
+DevPackages/
+ServerPackages/
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment
+.env
+.env*.local
+
+# Editor and IDE
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
