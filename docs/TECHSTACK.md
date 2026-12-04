@@ -29,6 +29,7 @@
 | Integrasi React–Ripple | `@rbxts/react-ripple` | Adapter; gunakan sesuai kompatibilitas versi |
 | Sinkronisasi state | `@rbxts/charm-sync` | **Opsional**; hanya jika dibutuhkan |
 | UI Labs utilities | `@rbxts/ui-labs` | **Opsional**; plugin UI Labs adalah pilihan utamanya |
+| Icon library | `@nrbx/lucide` | Koleksi ikon Lucide untuk React for Roblox |
 
 > Nama paket di atas adalah pilihan/kandidat arsitektur, **bukan konfirmasi bahwa paket sudah terinstal**. Sesuaikan penggunaan dan versi dengan dependency aktual proyek.
 

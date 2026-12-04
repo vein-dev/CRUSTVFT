@@ -37,6 +37,25 @@
 - Gunakan pola dan dependency yang sudah ada. Jangan menambah package, mengubah versi, atau menciptakan design token/kontrak UI baru tanpa kebutuhan jelas.
 - Jangan mengedit output compiler/build secara manual: `out/`, `build/`, serta file runtime roblox-ts yang dihasilkan di `include/`.
 
+## Aturan Pembuatan UI
+
+- **Framework & Runtime**: Gunakan **React for Roblox** (`@rbxts/react`, `@rbxts/react-roblox`) dengan file `.tsx`. Selalu gunakan Roblox GUI Instances (`frame`, `textlabel`, `textbutton`, `canvasgroup`, `scrollingframe`, dll.). Dilarang mengasumsikan elemen web/DOM (`<div>`, `<span>`, CSS web).
+- **State & Motion**:
+  - Gunakan **Charm** (`@rbxts/charm`, `@rbxts/react-charm`) untuk reactive state management UI bersama.
+  - Gunakan **Ripple** (`@rbxts/ripple`, `@rbxts/react-ripple`) untuk spring physics, transisi interaksi (hover, press, enter/exit), dan animasi.
+- **Struktur Komponen**:
+  - Tempatkan komponen yang dapat dipakai ulang (*reusable*) di `src/client/ui/components/`.
+  - Tempatkan UI spesifik fitur di dalam direktori fitur client terkait (misalnya `src/client/features/hud/` atau `src/client/features/<feature>/ui/`).
+  - Bangun UI dengan komponen kustom sendiri dan fondasi CRUST Design System (design token menyusul); jangan mengimpor UI kit pihak ketiga.
+- **Preview & Pengujian**: Gunakan **UI Labs** (`@rbxts/ui-labs`) untuk membuat story preview dan pengujian visual komponen secara terisolasi.
+- **Responsivitas & Layout**:
+  - Terapkan prinsip *mobile-first* (uji terlebih dahulu pada layar ponsel terkecil beserta kontrol sentuh).
+  - Tempatkan elemen interaktif di dalam batas `CoreUISafeInsets` / `ScreenInset` agar tidak tumpang tindih dengan TopBar Roblox, Dynamic Thumbstick, Jump Button, atau Chat.
+  - Gunakan `UDim2`, `UIAspectRatioConstraint`, `UISizeConstraint`, serta UI Layout Roblox (Flex/List) untuk tata letak yang fleksibel.
+- **Batas Otoritas & Lifecycle**:
+  - UI adalah murni layer presentasi (*view*). UI tidak boleh memegang otoritas atas progres, ekonomi, atau penyimpanan. Interaksi yang berdampak pada game harus dikirimkan ke server melalui networking.
+  - Pastikan setiap screen/komponen membersihkan koneksi, timer, atau listener saat unmount untuk mencegah kebocoran memori (memory leaks).
+
 ## Verifikasi dan laporan
 
 - Setelah perubahan TypeScript, jalankan `npm run typecheck` jika dependency tersedia.

@@ -15,7 +15,7 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "ESNext",
-    "typeRoots": ["node_modules/@rbxts"],
+    "typeRoots": ["node_modules/@rbxts", "node_modules/@nrbx"],
     "types": ["types", "compiler-types"]
   },
   "include": ["src/**/*"]
