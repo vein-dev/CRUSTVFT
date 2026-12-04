@@ -1,21 +1,33 @@
 import { atom } from "@rbxts/charm";
-import { LEARNING_TOPICS, getLearningTopicIndex } from "./learningMaterialData";
+import { LEARNING_ZONES, findLearningLocation } from "./learningMaterialData";
 
 export interface LearningMaterialState {
 	isOpen: boolean;
-	selectedIndex: number;
+	selectedZoneIndex: number;
+	selectedTopicIndex: number;
 }
 
 export const learningMaterialAtom = atom<LearningMaterialState>({
 	isOpen: false,
-	selectedIndex: 0,
+	selectedZoneIndex: 0,
+	selectedTopicIndex: 0,
 });
 
 export function openLearningMaterial(topicId?: string): void {
-	learningMaterialAtom((prev) => ({
-		isOpen: true,
-		selectedIndex: topicId !== undefined ? getLearningTopicIndex(topicId) : prev.selectedIndex,
-	}));
+	learningMaterialAtom((prev) => {
+		if (topicId !== undefined) {
+			const loc = findLearningLocation(topicId);
+			return {
+				isOpen: true,
+				selectedZoneIndex: loc.zoneIndex,
+				selectedTopicIndex: loc.topicIndex,
+			};
+		}
+		return {
+			...prev,
+			isOpen: true,
+		};
+	});
 }
 
 export function closeLearningMaterial(): void {
@@ -32,21 +44,40 @@ export function toggleLearningMaterial(): void {
 	}));
 }
 
-export function selectLearningTopic(index: number): void {
-	const maxIndex = math.max(0, LEARNING_TOPICS.size() - 1);
+export function selectLearningZone(zoneIndex: number): void {
+	const maxZone = math.max(0, LEARNING_ZONES.size() - 1);
 	learningMaterialAtom((prev) => ({
 		...prev,
-		selectedIndex: math.clamp(index, 0, maxIndex),
+		selectedZoneIndex: math.clamp(zoneIndex, 0, maxZone),
+		selectedTopicIndex: 0,
 	}));
+}
+
+export function selectLearningTopic(topicIndex: number): void {
+	learningMaterialAtom((prev) => {
+		const zone = LEARNING_ZONES[prev.selectedZoneIndex] ?? LEARNING_ZONES[0];
+		const maxTopic = math.max(0, zone.topics.size() - 1);
+		return {
+			...prev,
+			selectedTopicIndex: math.clamp(topicIndex, 0, maxTopic),
+		};
+	});
 }
 
 export function nextLearningTopic(): void {
 	learningMaterialAtom((prev) => {
-		const maxIndex = LEARNING_TOPICS.size() - 1;
-		if (prev.selectedIndex < maxIndex) {
+		const zone = LEARNING_ZONES[prev.selectedZoneIndex] ?? LEARNING_ZONES[0];
+		if (prev.selectedTopicIndex < zone.topics.size() - 1) {
 			return {
 				...prev,
-				selectedIndex: prev.selectedIndex + 1,
+				selectedTopicIndex: prev.selectedTopicIndex + 1,
+			};
+		}
+		if (prev.selectedZoneIndex < LEARNING_ZONES.size() - 1) {
+			return {
+				...prev,
+				selectedZoneIndex: prev.selectedZoneIndex + 1,
+				selectedTopicIndex: 0,
 			};
 		}
 		return prev;
@@ -55,10 +86,19 @@ export function nextLearningTopic(): void {
 
 export function prevLearningTopic(): void {
 	learningMaterialAtom((prev) => {
-		if (prev.selectedIndex > 0) {
+		if (prev.selectedTopicIndex > 0) {
 			return {
 				...prev,
-				selectedIndex: prev.selectedIndex - 1,
+				selectedTopicIndex: prev.selectedTopicIndex - 1,
+			};
+		}
+		if (prev.selectedZoneIndex > 0) {
+			const prevZoneIndex = prev.selectedZoneIndex - 1;
+			const prevZone = LEARNING_ZONES[prevZoneIndex];
+			return {
+				...prev,
+				selectedZoneIndex: prevZoneIndex,
+				selectedTopicIndex: math.max(0, prevZone.topics.size() - 1),
 			};
 		}
 		return prev;

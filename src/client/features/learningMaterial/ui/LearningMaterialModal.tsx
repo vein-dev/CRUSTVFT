@@ -10,8 +10,9 @@ import {
 	nextLearningTopic,
 	prevLearningTopic,
 	selectLearningTopic,
+	selectLearningZone,
 } from "../learningMaterialAtom";
-import { LEARNING_TOPICS } from "../learningMaterialData";
+import { LEARNING_ZONES, TOTAL_LEARNING_TOPICS } from "../learningMaterialData";
 
 export function LearningMaterialModal(): React.ReactElement {
 	const state = useAtom(learningMaterialAtom);
@@ -40,10 +41,18 @@ export function LearningMaterialModal(): React.ReactElement {
 		return <React.Fragment />;
 	}
 
-	const topic = LEARNING_TOPICS[state.selectedIndex] ?? LEARNING_TOPICS[0];
-	const totalTopics = LEARNING_TOPICS.size();
-	const isFirst = state.selectedIndex <= 0;
-	const isLast = state.selectedIndex >= totalTopics - 1;
+	const zone = LEARNING_ZONES[state.selectedZoneIndex] ?? LEARNING_ZONES[0];
+	const topic = zone.topics[state.selectedTopicIndex] ?? zone.topics[0];
+
+	let globalIndex = state.selectedTopicIndex + 1;
+	for (let i = 0; i < state.selectedZoneIndex; i++) {
+		globalIndex += LEARNING_ZONES[i].topics.size();
+	}
+
+	const isFirst = state.selectedZoneIndex <= 0 && state.selectedTopicIndex <= 0;
+	const isLast =
+		state.selectedZoneIndex >= LEARNING_ZONES.size() - 1 &&
+		state.selectedTopicIndex >= zone.topics.size() - 1;
 
 	return (
 		<screengui
@@ -72,7 +81,7 @@ export function LearningMaterialModal(): React.ReactElement {
 			{/* Modal Container */}
 			<frame
 				key="ModalWrapper"
-				Size={new UDim2(0.92, 0, 0.88, 0)}
+				Size={new UDim2(0.92, 0, 0.9, 0)}
 				Position={new UDim2(0.5, 0, 0.5, 0)}
 				AnchorPoint={new Vector2(0.5, 0.5)}
 				BackgroundTransparency={1}
@@ -80,8 +89,8 @@ export function LearningMaterialModal(): React.ReactElement {
 				Active={true}
 			>
 				<uisizeconstraint
-					MinSize={new Vector2(300, 340)}
-					MaxSize={new Vector2(840, 640)}
+					MinSize={new Vector2(300, 360)}
+					MaxSize={new Vector2(860, 660)}
 				/>
 				<uiscale Scale={scaleBinding} />
 
@@ -152,7 +161,7 @@ export function LearningMaterialModal(): React.ReactElement {
 								Size={new UDim2(1, 0, 0, 15)}
 								BackgroundTransparency={1}
 								Font={typography.fonts.regular}
-								Text={`Laboratorium Geospasial • Topik ${state.selectedIndex + 1} dari ${totalTopics}`}
+								Text={`${zone.code} • ${zone.name} • Materi ${globalIndex} dari ${TOTAL_LEARNING_TOPICS}`}
 								TextColor3={colors.accent.info}
 								TextSize={typography.sizes.xs}
 								TextXAlignment={Enum.TextXAlignment.Left}
@@ -184,11 +193,11 @@ export function LearningMaterialModal(): React.ReactElement {
 						</frame>
 					</frame>
 
-					{/* Topic Selector Bar (Scrollable horizontally for small mobile screens) */}
+					{/* Row 1: Zone Tabs (4 Zona) */}
 					<scrollingframe
-						key="TopicTabs"
-						Size={new UDim2(1, 0, 0, 34)}
-						Position={new UDim2(0, 0, 0, 50)}
+						key="ZoneTabs"
+						Size={new UDim2(1, 0, 0, 32)}
+						Position={new UDim2(0, 0, 0, 48)}
 						BackgroundTransparency={1}
 						BorderSizePixel={0}
 						CanvasSize={new UDim2(0, 0, 0, 0)}
@@ -205,12 +214,73 @@ export function LearningMaterialModal(): React.ReactElement {
 							Padding={new UDim(0, spacing.xs)}
 						/>
 
-						{LEARNING_TOPICS.map((item, idx) => {
-							const isSelected = state.selectedIndex === idx;
+						{LEARNING_ZONES.map((z, zi) => {
+							const isZoneSelected = state.selectedZoneIndex === zi;
+							return (
+								<textbutton
+									key={`ZoneTab_${z.id}`}
+									Size={new UDim2(0, 0, 0, 28)}
+									AutomaticSize={Enum.AutomaticSize.X}
+									BackgroundColor3={isZoneSelected ? colors.surface.elevated : colors.surface.inset}
+									BorderSizePixel={0}
+									Text=""
+									AutoButtonColor={false}
+									LayoutOrder={zi + 1}
+									Event={{
+										Activated: () => selectLearningZone(zi),
+									}}
+								>
+									<uicorner CornerRadius={radii.sm} />
+									<uistroke
+										Color={isZoneSelected ? colors.accent.primary : colors.stroke.subtle}
+										Thickness={isZoneSelected ? 1.5 : 1}
+										ApplyStrokeMode={Enum.ApplyStrokeMode.Border}
+									/>
+									<uipadding
+										PaddingLeft={new UDim(0, spacing.md)}
+										PaddingRight={new UDim(0, spacing.md)}
+									/>
+									<textlabel
+										Size={new UDim2(0, 0, 1, 0)}
+										AutomaticSize={Enum.AutomaticSize.X}
+										BackgroundTransparency={1}
+										Font={typography.fonts.bold}
+										Text={z.shortName}
+										TextColor3={isZoneSelected ? colors.text.primary : colors.text.secondary}
+										TextSize={typography.sizes.xs}
+									/>
+								</textbutton>
+							);
+						})}
+					</scrollingframe>
+
+					{/* Row 2: Topic Selector Bar (4 Materi dalam Zona aktif) */}
+					<scrollingframe
+						key="TopicTabs"
+						Size={new UDim2(1, 0, 0, 32)}
+						Position={new UDim2(0, 0, 0, 84)}
+						BackgroundTransparency={1}
+						BorderSizePixel={0}
+						CanvasSize={new UDim2(0, 0, 0, 0)}
+						AutomaticCanvasSize={Enum.AutomaticSize.X}
+						ScrollingDirection={Enum.ScrollingDirection.X}
+						ScrollBarThickness={2}
+						ScrollBarImageColor3={colors.stroke.strong}
+					>
+						<uilistlayout
+							FillDirection={Enum.FillDirection.Horizontal}
+							HorizontalAlignment={Enum.HorizontalAlignment.Left}
+							VerticalAlignment={Enum.VerticalAlignment.Center}
+							SortOrder={Enum.SortOrder.LayoutOrder}
+							Padding={new UDim(0, spacing.xs)}
+						/>
+
+						{zone.topics.map((item, idx) => {
+							const isSelected = state.selectedTopicIndex === idx;
 							return (
 								<textbutton
 									key={`TopicTab_${item.id}`}
-									Size={new UDim2(0, 0, 0, 28)}
+									Size={new UDim2(0, 0, 0, 26)}
 									AutomaticSize={Enum.AutomaticSize.X}
 									BackgroundColor3={isSelected ? colors.accent.primary : colors.surface.inset}
 									BorderSizePixel={0}
@@ -238,7 +308,7 @@ export function LearningMaterialModal(): React.ReactElement {
 										Font={typography.fonts.bold}
 										Text={item.code}
 										TextColor3={isSelected ? colors.text.inverse : colors.text.secondary}
-										TextSize={typography.sizes.sm}
+										TextSize={typography.sizes.xs}
 									/>
 								</textbutton>
 							);
@@ -249,7 +319,7 @@ export function LearningMaterialModal(): React.ReactElement {
 					<frame
 						key="Divider"
 						Size={new UDim2(1, 0, 0, 1)}
-						Position={new UDim2(0, 0, 0, 90)}
+						Position={new UDim2(0, 0, 0, 122)}
 						BackgroundColor3={colors.stroke.subtle}
 						BorderSizePixel={0}
 					/>
@@ -257,8 +327,8 @@ export function LearningMaterialModal(): React.ReactElement {
 					{/* Scrollable Content Body */}
 					<scrollingframe
 						key="BodyScroll"
-						Size={new UDim2(1, 0, 1, -148)}
-						Position={new UDim2(0, 0, 0, 98)}
+						Size={new UDim2(1, 0, 1, -180)}
+						Position={new UDim2(0, 0, 0, 130)}
 						BackgroundTransparency={1}
 						BorderSizePixel={0}
 						CanvasSize={new UDim2(0, 0, 0, 0)}
@@ -313,11 +383,11 @@ export function LearningMaterialModal(): React.ReactElement {
 							/>
 						</frame>
 
-						{/* Topic Illustration Image (if provided) */}
+						{/* Topic Illustration Image */}
 						{topic.imageId !== undefined && topic.imageId !== "" && (
 							<frame
 								key="ImageContainer"
-								Size={new UDim2(1, 0, 0, 260)}
+								Size={new UDim2(1, 0, 0, 240)}
 								BackgroundColor3={colors.surface.inset}
 								BorderSizePixel={0}
 								ClipsDescendants={true}
@@ -371,7 +441,7 @@ export function LearningMaterialModal(): React.ReactElement {
 							/>
 						</frame>
 
-						{/* Illustration Guide Callout (if provided) */}
+						{/* Illustration Guide Callout */}
 						{topic.illustrationNote !== undefined && (
 							<frame
 								key="IllustrationBox"
